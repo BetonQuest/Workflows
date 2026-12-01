@@ -22,26 +22,24 @@ runs:
       shell: bash --noprofile --norc -euo pipefail {0}
       run: |
         mapfile -t TARGET_PATHS_ARRAY <<< "${{ inputs.TARGET_PATHS }}"
-        
-        CHANGED_FILES=$(git diff --name-only ${{ github.event.before }} ${{ github.sha }})
+
         NEW_VERSION_REQUIRED=false
+        TARGET_PATHS=(.)
 
-        is_in_target_paths() {
-          local file=$1
-          for path in "${TARGET_PATHS_ARRAY[@]}"; do
-            if [[ "$file" == "$path"/* || "$file" == "$path" ]]; then
-              return 0
-            fi
-          done
-          return 1
-        }
-
-        while IFS= read -r file; do
-          if ! is_in_target_paths "$file"; then
-            NEW_VERSION_REQUIRED=true
-            break
+        for path in "${TARGET_PATHS_ARRAY[@]}"; do
+          [[ -z $path ]] && continue
+          if [[ $path == *'*'* || $path == *'?'* || $path == *'['* ]]; then
+            TARGET_PATHS+=(":(exclude,glob)$path")
+          else
+            TARGET_PATHS+=(":(exclude,literal)$path")
           fi
-        done <<< "$CHANGED_FILES"
+        done
+
+        CHANGED_FILES=$(git diff --name-only ${{ github.event.before }} ${{ github.sha }} -- "${TARGET_PATHS[@]}")
+
+        if [[ -n $CHANGED_FILES ]]; then
+          NEW_VERSION_REQUIRED=true
+        fi
 
         echo "NEW_VERSION_REQUIRED=$NEW_VERSION_REQUIRED" >> $GITHUB_ENV
         echo "NEW_VERSION_REQUIRED=$NEW_VERSION_REQUIRED" >> $GITHUB_OUTPUT
