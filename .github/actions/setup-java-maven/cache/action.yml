@@ -13,7 +13,7 @@ runs:
   steps:
     - name: Cache target directory
       if: ${{ inputs.MAVEN_BUILD_DIR != '' }}
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: '**/${{ inputs.MAVEN_BUILD_DIR }}'
         key: ${{ runner.os }}-${{ inputs.MAVEN_BUILD_DIR }}-${{ github.run_number }}

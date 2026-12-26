@@ -24,7 +24,7 @@ runs:
         done < <(git submodule foreach --quiet 'echo $name')
         printf 'paths<<EOF\n%s\nEOF\n' "$paths" >> "$GITHUB_OUTPUT"
     - name: Restore LFS cache
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: '${{ steps.cache-paths.outputs.paths }}'
         key: ${{ runner.os }}-lfs-${{ steps.cache-hash.outputs.hash }}-v1

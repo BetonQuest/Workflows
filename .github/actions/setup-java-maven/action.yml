@@ -14,7 +14,8 @@ inputs:
     required: false
   JAVA_CACHE:
     description: |
-      The name of the Java cache to use.
+      The name of the Java cache to use. 'maven' uses the branch-aware Maven cache;
+      all other values are passed to actions/setup-java.
     required: false
   JAVA_REPOSITORY_ID:
     description: |
@@ -53,14 +54,16 @@ runs:
         maven-expression: 'java.api.version'
         maven-command: './mvnw --raw-streams'
     - name: Setup JDK ${{ steps.determine-java-version.outputs.java_major_version }}
-      uses: actions/setup-java@v4
+      uses: actions/setup-java@v6
       with:
         distribution: ${{ inputs.JAVA_DISTRIBUTION }}
         java-version: ${{ inputs.JAVA_OVERRIDE || steps.determine-java-version.outputs.java_major_version }}
-        cache: ${{ inputs.JAVA_CACHE }}
+        cache: ${{ inputs.JAVA_CACHE != 'maven' && inputs.JAVA_CACHE || '' }}
         server-id: ${{ inputs.JAVA_REPOSITORY_ID }}
         server-username: ${{ inputs.JAVA_REPOSITORY_USER }}
         server-password: ${{ inputs.JAVA_REPOSITORY_PASS }}
+    - uses: BetonQuest/Workflows/.github/actions/setup-java-maven/cache-dependencies@main
+      if: ${{ inputs.JAVA_CACHE == 'maven' }}
     - uses: BetonQuest/Workflows/.github/actions/setup-java-maven/cache@main
       with:
         MAVEN_BUILD_DIR: ${{ inputs.MAVEN_BUILD_DIR }}

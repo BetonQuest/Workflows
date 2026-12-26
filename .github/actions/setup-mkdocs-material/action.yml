@@ -26,7 +26,7 @@ runs:
   using: composite
   steps:
     - name: Setup Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ inputs.PYTHON_VERSION }}
         cache: ${{ inputs.PYTHON_CACHE }}
@@ -36,7 +36,7 @@ runs:
         MKDOCS_SITE_DIR: ${{ inputs.MKDOCS_SITE_DIR }}
     - name: Cache MkDocs site directory /.cache/plugins/optimize
       if: ${{ inputs.MKDOCS_SITE_DIR != '' }}
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: ${{ inputs.MKDOCS_SITE_DIR }}/.cache/plugins/optimize
         key: ${{ runner.os }}-hardcoded-media-cache

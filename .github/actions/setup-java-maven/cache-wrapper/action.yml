@@ -13,7 +13,7 @@ runs:
   steps:
     - name: Cache wrapper directory
       if: ${{ inputs.MAVEN_WRAPPER_DIR != '' }}
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: ${{ inputs.MAVEN_WRAPPER_DIR }}
         key: ${{ runner.os }}-${{ inputs.MAVEN_WRAPPER_DIR }}-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
